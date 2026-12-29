@@ -54,9 +54,11 @@ class ListingTab:
             files_frame, height=7, bg=BG_INPUT, fg=TEXT,
             font=('Consolas', 10), relief='flat', selectbackground=ACCENT,
             selectforeground='white', highlightthickness=1,
-            highlightbackground=BORDER, activestyle='none'
+            highlightbackground=BORDER, activestyle='none',
+            selectmode='extended', exportselection=False
         )
         listbox.pack(side='left', fill='both', expand=True)
+        listbox.bind('<Button-1>', self._on_listbox_click)
         self.files_listbox = listbox
 
         scroll2 = ttk.Scrollbar(files_frame, command=listbox.yview)
@@ -104,6 +106,25 @@ class ListingTab:
         scroll3 = ttk.Scrollbar(log_frame, command=self.log.yview)
         scroll3.pack(side='right', fill='y')
         self.log.config(yscrollcommand=scroll3.set, state='disabled')
+
+    def _on_listbox_click(self, event):
+        index = self.files_listbox.nearest(event.y)
+        if index < 0:
+            return
+        bbox = self.files_listbox.bbox(index)
+        if not bbox:
+            return
+        if event.y < bbox[1] or event.y > bbox[1] + bbox[3]:
+            return
+
+        state = event.state
+        ctrl = bool(state & 0x0004)
+        shift = bool(state & 0x0001)
+
+        if not ctrl and not shift:
+            if index in self.files_listbox.curselection():
+                self.files_listbox.selection_clear(index)
+                return 'break'
 
     def _choose_root(self):
         path = filedialog.askdirectory(

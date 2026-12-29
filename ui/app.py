@@ -7,6 +7,7 @@ from PIL import Image, ImageTk
 
 from ui.json_tab import JsonTab
 from ui.listing_tab import ListingTab
+from ui.search_tab import SearchTab
 from ui.styles import (
     ACCENT, ACCENT_DARK, ACCENT_HOVER, BG_HEADER, BG_MAIN,
     RES_DIR, configure_styles
@@ -24,6 +25,7 @@ class SadouToolsApp:
         self.logo_img = None
         self.json_tab = None
         self.listing_tab = None
+        self.search_tab = None
 
         configure_styles()
         self._build_ui()
@@ -94,8 +96,11 @@ class SadouToolsApp:
 
         tab_json = tk.Frame(notebook, bg=BG_MAIN)
         tab_listing = tk.Frame(notebook, bg=BG_MAIN)
+        tab_search = tk.Frame(notebook, bg=BG_MAIN)
         notebook.add(tab_json, text='  JSON-модуль  ')
         notebook.add(tab_listing, text='  Листинг кода  ')
+        notebook.add(tab_search, text='  Поиск слова  ')
 
         self.json_tab = JsonTab(tab_json)
         self.listing_tab = ListingTab(tab_listing)
+        self.search_tab = SearchTab(tab_search)
