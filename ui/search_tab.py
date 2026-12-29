@@ -19,7 +19,9 @@ class SearchTab:
         self.search_output = tk.StringVar()
         self.search_files = []
         self._search_norm_paths = set()
+        self._user_set_output = False
         self._build()
+        self.keyword.trace_add('write', self._on_keyword_change)
 
     def _build(self):
         panel = tk.Frame(self.parent, bg=BG_PANEL,
@@ -90,6 +92,17 @@ class SearchTab:
         run_btn.bind('<Leave>', lambda e: run_btn.config(bg=ACCENT))
         run_btn.bind('<ButtonPress-1>', lambda e: run_btn.config(bg=ACCENT_DARK))
         run_btn.bind('<ButtonRelease-1>', lambda e: self._run(run_btn))
+
+    def _on_keyword_change(self, *args):
+        if self._user_set_output:
+            return
+        word = self.keyword.get().strip()
+        if not word:
+            return
+        safe_word = word.replace('\\', '_').replace('/', '_')
+        out_dir = os.path.join(PROJECT_ROOT, 'output')
+        os.makedirs(out_dir, exist_ok=True)
+        self.search_output.set(os.path.join(out_dir, f'search_{safe_word}.txt'))
 
     def _on_listbox_click(self, event):
         index = self.files_listbox.nearest(event.y)
@@ -234,6 +247,7 @@ class SearchTab:
         )
         if path:
             self.search_output.set(path)
+            self._user_set_output = True
 
     def _run(self, button):
         button.config(bg=ACCENT_DARK)
@@ -250,10 +264,10 @@ class SearchTab:
             messagebox.showerror('Ошибка', 'Добавьте хотя бы один файл или папку.')
             return
         if not out_path:
-            base = f'search_{word}.txt'
+            safe_word = word.replace('\\', '_').replace('/', '_')
             out_dir = os.path.join(PROJECT_ROOT, 'output')
             os.makedirs(out_dir, exist_ok=True)
-            out_path = os.path.join(out_dir, base)
+            out_path = os.path.join(out_dir, f'search_{safe_word}.txt')
             self.search_output.set(out_path)
 
         try:
