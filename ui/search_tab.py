@@ -51,7 +51,7 @@ class SearchTab:
         files_frame.pack(fill='both', expand=True, pady=(4, 12))
 
         listbox = tk.Listbox(
-            files_frame, height=6, bg=BG_INPUT, fg=TEXT,
+            files_frame, height=7, bg=BG_INPUT, fg=TEXT,
             font=('Consolas', 10), relief='flat', selectbackground=ACCENT,
             selectforeground='white', highlightthickness=1,
             highlightbackground=BORDER, activestyle='none',
@@ -91,22 +91,6 @@ class SearchTab:
         run_btn.bind('<ButtonPress-1>', lambda e: run_btn.config(bg=ACCENT_DARK))
         run_btn.bind('<ButtonRelease-1>', lambda e: self._run(run_btn))
 
-        make_label(inner, 'Журнал:', BG_PANEL)
-        log_frame = tk.Frame(inner, bg=BG_PANEL)
-        log_frame.pack(fill='both', expand=True, pady=(4, 0))
-
-        self.log = tk.Text(
-            log_frame, height=4, bg=BG_INPUT, fg=TEXT,
-            font=('Consolas', 10), relief='flat', wrap='word',
-            insertbackground=TEXT,
-            highlightthickness=1, highlightbackground=BORDER
-        )
-        self.log.pack(side='left', fill='both', expand=True)
-
-        scroll3 = ttk.Scrollbar(log_frame, command=self.log.yview)
-        scroll3.pack(side='right', fill='y')
-        self.log.config(yscrollcommand=scroll3.set, state='disabled')
-
     def _on_listbox_click(self, event):
         index = self.files_listbox.nearest(event.y)
         if index < 0:
@@ -140,10 +124,8 @@ class SearchTab:
     def _try_add_file(self, path):
         norm = normalize_path(path)
         if norm in self._search_norm_paths:
-            self._log(f'✗ Дубликат: {path}')
             return 'duplicate'
         if read_text_file(path) is None:
-            self._log(f'✗ Нечитаемый/бинарный: {path}')
             return 'unreadable'
         self.search_files.append(path)
         self._search_norm_paths.add(norm)
@@ -253,12 +235,6 @@ class SearchTab:
         if path:
             self.search_output.set(path)
 
-    def _log(self, msg):
-        self.log.config(state='normal')
-        self.log.insert('end', msg + '\n')
-        self.log.see('end')
-        self.log.config(state='disabled')
-
     def _run(self, button):
         button.config(bg=ACCENT_DARK)
         self.parent.after(100, lambda: button.config(bg=ACCENT))
@@ -289,13 +265,9 @@ class SearchTab:
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(report)
 
-            self._log(f'✓ Проверено файлов: {len(self.search_files)}')
-            self._log(f'✓ Найдено совпадений: {total_matches}')
-            self._log(f'✓ Сохранено в: {out_path}')
             messagebox.showinfo(
                 'Готово',
                 f'Поиск завершён!\n\nФайлов проверено: {len(self.search_files)}\nСовпадений: {total_matches}\nФайл: {out_path}'
             )
         except Exception as e:
-            self._log(f'✗ Ошибка: {e}')
             messagebox.showerror('Ошибка', f'Что-то пошло не так:\n{e}')

@@ -97,9 +97,9 @@ class SadouToolsApp:
         tab_json = tk.Frame(notebook, bg=BG_MAIN)
         tab_listing = tk.Frame(notebook, bg=BG_MAIN)
         tab_search = tk.Frame(notebook, bg=BG_MAIN)
-        notebook.add(tab_json, text='  JSON-модуль  ')
-        notebook.add(tab_listing, text='  Листинг кода  ')
-        notebook.add(tab_search, text='  Поиск слова  ')
+        notebook.add(tab_json, text='  JSON Parser  ')
+        notebook.add(tab_listing, text='  Code Listing  ')
+        notebook.add(tab_search, text='  String Finder  ')
 
         self.json_tab = JsonTab(tab_json)
         self.listing_tab = ListingTab(tab_listing)

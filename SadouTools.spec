@@ -1,6 +1,3 @@
-# -*- mode: python ; coding: utf-8 -*-
-
-
 a = Analysis(
     ['sadoutools.py'],
     pathex=[],
@@ -35,5 +32,4 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    distpath='.',
 )
